@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" 
+      layout:decorate="~{layout}">
+<head>
+    <title>Create New Ticket - Help Desk System</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+            <h1 class="h2">
+                <i class="fas fa-plus me-2"></i>Create New Ticket
+            </h1>
+            <div class="btn-toolbar mb-2 mb-md-0">
+                <a href="/student/tickets" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Tickets
+                </a>
+            </div>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-ticket-alt me-2"></i>Ticket Information
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/student/tickets/new}" method="post" th:object="${ticket}">
+                            <div class="row">
+                                <div class="col-md-8 mb-3">
+                                    <label for="title" class="form-label">Title <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="title" th:field="*{title}" 
+                                           placeholder="Brief description of your issue" required>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+                                </div>
+                                
+                                <div class="col-md-4 mb-3">
+                                    <label for="priority" class="form-label">Priority <span class="text-danger">*</span></label>
+                                    <select class="form-select" id="priority" th:field="*{priority}" required>
+                                        <option value="">Select Priority</option>
+                                        <option th:each="p : ${priorities}" th:value="${p}" th:text="${p}">Priority</option>
+                                    </select>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('priority')}" th:errors="*{priority}"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="category" class="form-label">Category <span class="text-danger">*</span></label>
+                                    <select class="form-select" id="category" th:field="*{category}" required>
+                                        <option value="">Select Category</option>
+                                        <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}">Category</option>
+                                    </select>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></div>
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label for="urgencyLevel" class="form-label">Urgency Level</label>
+                                    <select class="form-select" id="urgencyLevel" th:field="*{urgencyLevel}">
+                                        <option value="">Select Urgency</option>
+                                        <option value="Low">Low - Can wait</option>
+                                        <option value="Normal">Normal - Standard response</option>
+                                        <option value="High">High - Need quick response</option>
+                                        <option value="Critical">Critical - Urgent attention needed</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="description" class="form-label">Description <span class="text-danger">*</span></label>
+                                <textarea class="form-control" id="description" th:field="*{description}" rows="6" 
+                                          placeholder="Please provide detailed information about your issue, including steps to reproduce, error messages, and any other relevant details..." required></textarea>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+                                <div class="form-text">Minimum 10 characters, maximum 2000 characters</div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="contactEmail" class="form-label">Contact Email</label>
+                                    <input type="email" class="form-control" id="contactEmail" th:field="*{contactEmail}" 
+                                           placeholder="Alternative email for contact">
+                                    <div class="form-text">Optional: Use if different from your account email</div>
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    <label for="contactPhone" class="form-label">Contact Phone</label>
+                                    <input type="tel" class="form-control" id="contactPhone" th:field="*{contactPhone}" 
+                                           placeholder="Your phone number">
+                                    <div class="form-text">Optional: For urgent matters</div>
+                                </div>
+                            </div>
+                            
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <strong>Tips for better support:</strong>
+                                <ul class="mb-0 mt-2">
+                                    <li>Provide as much detail as possible</li>
+                                    <li>Include error messages if any</li>
+                                    <li>Mention what you were trying to do when the issue occurred</li>
+                                    <li>Set appropriate priority and urgency levels</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <a href="/student/tickets" class="btn btn-outline-secondary me-md-2">
+                                    <i class="fas fa-times me-2"></i>Cancel
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-paper-plane me-2"></i>Submit Ticket
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" 
+      layout:decorate="~{layout}">
+<head>
+    <title>All Tickets - Help Desk System</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+            <h1 class="h2">
+                <i class="fas fa-ticket-alt me-2"></i>All Tickets
+            </h1>
+        </div>
+
+        <!-- Filters -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <form method="get" action="/staff/tickets">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label for="search" class="form-label">Search</label>
+                            <input type="text" class="form-control" id="search" name="search" 
+                                   th:value="${search}" placeholder="Search tickets...">
+                        </div>
+                        <div class="col-md-2">
+                            <label for="status" class="form-label">Status</label>
+                            <select class="form-select" id="status" name="status">
+                                <option value="">All Statuses</option>
+                                <option th:each="s : ${statuses}" th:value="${s}" 
+                                        th:text="${s}" th:selected="${s.toString() == status}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="priority" class="form-label">Priority</label>
+                            <select class="form-select" id="priority" name="priority">
+                                <option value="">All Priorities</option>
+                                <option th:each="p : ${priorities}" th:value="${p}" 
+                                        th:text="${p}" th:selected="${p.toString() == priority}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="filter" class="form-label">Filter</label>
+                            <select class="form-select" id="filter" name="filter">
+                                <option value="">All Tickets</option>
+                                <option value="assigned" th:selected="${filter == 'assigned'}">Assigned to Me</option>
+                                <option value="unassigned" th:selected="${filter == 'unassigned'}">Unassigned</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-search me-2"></i>Filter
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tickets Table -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-list me-2"></i>Tickets List
+                    <span class="badge bg-primary ms-2" th:text="${tickets.totalElements}">0</span>
+                </h5>
+            </div>
+            <div class="card-body">
+                <div th:if="${tickets.empty}" class="text-center py-5">
+                    <i class="fas fa-ticket-alt fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No tickets found</h5>
+                    <p class="text-muted">No tickets match your search criteria.</p>
+                </div>
+                
+                <div th:if="${!tickets.empty}">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Title</th>
+                                    <th>Student</th>
+                                    <th>Category</th>
+                                    <th>Priority</th>
+                                    <th>Status</th>
+                                    <th>Assigned To</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="ticket : ${tickets.content}">
+                                    <td>
+                                        <span class="fw-bold text-primary" th:text="'#' + ${ticket.id}">#001</span>
+                                    </td>
+                                    <td>
+                                        <a th:href="@{/tickets/{id}(id=${ticket.id})}" 
+                                           class="text-decoration-none fw-bold" 
+                                           th:text="${ticket.title}">Ticket Title</a>
+                                        <div class="text-muted small" th:text="${#strings.abbreviate(ticket.description, 40)}">
+                                            Short description...
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span th:text="${ticket.user.fullName}">Student Name</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary" th:text="${ticket.category.name}">Category</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge" 
+                                              th:classappend="${'priority-' + #strings.toLowerCase(ticket.priority)}"
+                                              th:text="${ticket.priority}">Priority</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge" 
+                                              th:classappend="${'status-' + #strings.toLowerCase(#strings.replace(ticket.status, '_', '-'))}"
+                                              th:text="${#strings.replace(ticket.status, '_', ' ')}">Status</span>
+                                    </td>
+                                    <td>
+                                        <span th:if="${ticket.assignedTo != null}" th:text="${ticket.assignedTo.fullName}">Staff Name</span>
+                                        <span th:if="${ticket.assignedTo == null}" class="text-muted">Unassigned</span>
+                                    </td>
+                                    <td>
+                                        <span th:text="${#temporals.format(ticket.createdAt, 'MMM dd, yyyy')}">Date</span>
+                                    </td>
+                                    <td>
+                                        <a th:href="@{/tickets/{id}(id=${ticket.id})}" 
+                                           class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-eye me-1"></i>View
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    <nav th:if="${tickets.totalPages > 1}">
+                        <ul class="pagination justify-content-center">
+                            <li class="page-item" th:classappend="${tickets.first} ? 'disabled'">
+                                <a class="page-link" th:href="@{/staff/tickets(page=${currentPage - 1}, search=${search}, status=${status}, priority=${priority}, filter=${filter})}">
+                                    Previous
+                                </a>
+                            </li>
+                            <li class="page-item" th:each="i : ${#numbers.sequence(0, tickets.totalPages - 1)}"
+                                th:classappend="${i == currentPage} ? 'active'">
+                                <a class="page-link" th:href="@{/staff/tickets(page=${i}, search=${search}, status=${status}, priority=${priority}, filter=${filter})}"
+                                   th:text="${i + 1}">1</a>
+                            </li>
+                            <li class="page-item" th:classappend="${tickets.last} ? 'disabled'">
+                                <a class="page-link" th:href="@{/staff/tickets(page=${currentPage + 1}, search=${search}, status=${status}, priority=${priority}, filter=${filter})}">
+                                    Next
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
