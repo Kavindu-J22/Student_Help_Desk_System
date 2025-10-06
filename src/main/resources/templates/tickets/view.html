@@ -11,13 +11,20 @@
                 <i class="fas fa-ticket-alt me-2"></i>Ticket #<span th:text="${ticket.id}">001</span>
             </h1>
             <div class="btn-toolbar mb-2 mb-md-0">
-                <a th:href="@{${currentUser.role.name() == 'ADMIN'} ? '/admin/tickets' :
-                            (${currentUser.role.name() == 'STAFF'} ? '/staff/tickets' : '/student/tickets')}"
+                <a th:if="${currentUser.role.name() == 'ADMIN'}" th:href="@{/admin/tickets}"
+                   class="btn btn-outline-secondary me-2">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Tickets
+                </a>
+                <a th:if="${currentUser.role.name() == 'STAFF'}" th:href="@{/staff/tickets}"
+                   class="btn btn-outline-secondary me-2">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Tickets
+                </a>
+                <a th:if="${currentUser.role.name() == 'STUDENT'}" th:href="@{/student/tickets}"
                    class="btn btn-outline-secondary me-2">
                     <i class="fas fa-arrow-left me-2"></i>Back to Tickets
                 </a>
                 <a th:if="${canEdit}"
-                   th:href="@{${currentUser.role.name() == 'STUDENT'} ? '/student/tickets/' + ${ticket.id} + '/edit' : '/tickets/' + ${ticket.id}}"
+                   th:href="@{/student/tickets/{id}/edit(id=${ticket.id})}"
                    class="btn btn-outline-primary me-2">
                     <i class="fas fa-edit me-2"></i>Edit
                 </a>
@@ -141,10 +148,9 @@
                                 <div class="d-flex justify-content-between align-items-start mb-2">
                                     <div>
                                         <strong th:text="${reply.user.fullName}">User Name</strong>
-                                        <span class="badge ms-2"
-                                              th:classappend="${reply.user.role.name() == 'ADMIN'} ? 'bg-danger' :
-                                                             (${reply.user.role.name() == 'STAFF'} ? 'bg-info' : 'bg-primary')"
-                                              th:text="${reply.user.role}">Role</span>
+                                        <span th:if="${reply.user.role.name() == 'ADMIN'}" class="badge bg-danger ms-2" th:text="${reply.user.role}">Role</span>
+                                        <span th:if="${reply.user.role.name() == 'STAFF'}" class="badge bg-info ms-2" th:text="${reply.user.role}">Role</span>
+                                        <span th:if="${reply.user.role.name() == 'STUDENT'}" class="badge bg-primary ms-2" th:text="${reply.user.role}">Role</span>
                                     </div>
                                     <small class="text-muted" th:text="${#temporals.format(reply.createdAt, 'MMM dd, yyyy HH:mm')}">Date</small>
                                 </div>
