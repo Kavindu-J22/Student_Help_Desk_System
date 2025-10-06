@@ -54,10 +54,10 @@ public class AdminController {
 
         // Get tickets by category
         List<Object[]> ticketsByCategory = ticketService.getTicketsByCategory();
-        
+
         // Get tickets by priority
         List<Object[]> ticketsByPriority = ticketService.getTicketsByPriority();
-        
+
         // Get top 5 students by ticket count
         List<Object[]> topStudents = userService.getTop5StudentsByTicketCount();
 
@@ -83,13 +83,18 @@ public class AdminController {
 
     @GetMapping("/users")
     public String listUsers(@RequestParam(defaultValue = "0") int page,
-                           @RequestParam(defaultValue = "10") int size,
-                           @RequestParam(required = false) String search,
-                           @RequestParam(required = false) String role,
-                           Model model) {
-        
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String role,
+            Model model) {
+
+        User currentUser = userService.getCurrentUser();
+        if (currentUser == null) {
+            return "redirect:/login";
+        }
+
         Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
-        
+
         User.Role roleEnum = null;
         if (role != null && !role.isEmpty()) {
             try {
@@ -106,6 +111,7 @@ public class AdminController {
             users = userService.searchUsers(search, pageable);
         }
 
+        model.addAttribute("user", currentUser);
         model.addAttribute("users", users);
         model.addAttribute("currentPage", page);
         model.addAttribute("search", search);
@@ -117,16 +123,21 @@ public class AdminController {
 
     @GetMapping("/users/new-staff")
     public String showCreateStaffForm(Model model) {
+        User currentUser = userService.getCurrentUser();
+        if (currentUser == null) {
+            return "redirect:/login";
+        }
+        model.addAttribute("currentUser", currentUser);
         model.addAttribute("user", new User());
         return "admin/create-staff";
     }
 
     @PostMapping("/users/new-staff")
     public String createStaff(@Valid @ModelAttribute("user") User user,
-                             BindingResult result,
-                             Model model,
-                             RedirectAttributes redirectAttributes) {
-        
+            BindingResult result,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+
         if (result.hasErrors()) {
             return "admin/create-staff";
         }
@@ -154,13 +165,19 @@ public class AdminController {
 
     @GetMapping("/categories")
     public String listCategories(@RequestParam(defaultValue = "0") int page,
-                                @RequestParam(defaultValue = "10") int size,
-                                @RequestParam(required = false) String search,
-                                Model model) {
-        
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) String search,
+            Model model) {
+
+        User currentUser = userService.getCurrentUser();
+        if (currentUser == null) {
+            return "redirect:/login";
+        }
+
         Pageable pageable = PageRequest.of(page, size, Sort.by("name"));
         Page<Category> categories = categoryService.searchActiveCategories(search, pageable);
 
+        model.addAttribute("user", currentUser);
         model.addAttribute("categories", categories);
         model.addAttribute("currentPage", page);
         model.addAttribute("search", search);
@@ -170,16 +187,21 @@ public class AdminController {
 
     @GetMapping("/categories/new")
     public String showCreateCategoryForm(Model model) {
+        User currentUser = userService.getCurrentUser();
+        if (currentUser == null) {
+            return "redirect:/login";
+        }
+        model.addAttribute("currentUser", currentUser);
         model.addAttribute("category", new Category());
         return "admin/create-category";
     }
 
     @PostMapping("/categories/new")
     public String createCategory(@Valid @ModelAttribute("category") Category category,
-                                BindingResult result,
-                                Model model,
-                                RedirectAttributes redirectAttributes) {
-        
+            BindingResult result,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+
         if (result.hasErrors()) {
             return "admin/create-category";
         }
@@ -196,22 +218,28 @@ public class AdminController {
 
     @GetMapping("/categories/{id}/edit")
     public String showEditCategoryForm(@PathVariable Long id, Model model) {
+        User currentUser = userService.getCurrentUser();
+        if (currentUser == null) {
+            return "redirect:/login";
+        }
+
         Optional<Category> categoryOpt = categoryService.findById(id);
         if (categoryOpt.isEmpty()) {
             return "redirect:/admin/categories";
         }
 
+        model.addAttribute("currentUser", currentUser);
         model.addAttribute("category", categoryOpt.get());
         return "admin/edit-category";
     }
 
     @PostMapping("/categories/{id}/edit")
     public String updateCategory(@PathVariable Long id,
-                                @Valid @ModelAttribute("category") Category category,
-                                BindingResult result,
-                                Model model,
-                                RedirectAttributes redirectAttributes) {
-        
+            @Valid @ModelAttribute("category") Category category,
+            BindingResult result,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+
         if (result.hasErrors()) {
             return "admin/edit-category";
         }
@@ -240,15 +268,20 @@ public class AdminController {
 
     @GetMapping("/tickets")
     public String listAllTickets(@RequestParam(defaultValue = "0") int page,
-                                 @RequestParam(defaultValue = "10") int size,
-                                 @RequestParam(required = false) String search,
-                                 @RequestParam(required = false) String status,
-                                 @RequestParam(required = false) String priority,
-                                 @RequestParam(required = false) Long categoryId,
-                                 Model model) {
-        
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String priority,
+            @RequestParam(required = false) Long categoryId,
+            Model model) {
+
+        User currentUser = userService.getCurrentUser();
+        if (currentUser == null) {
+            return "redirect:/login";
+        }
+
         Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
-        
+
         Ticket.Status statusEnum = null;
         if (status != null && !status.isEmpty()) {
             try {
@@ -257,7 +290,7 @@ public class AdminController {
                 // Invalid status, ignore
             }
         }
-        
+
         Ticket.Priority priorityEnum = null;
         if (priority != null && !priority.isEmpty()) {
             try {
@@ -268,8 +301,9 @@ public class AdminController {
         }
 
         Page<Ticket> tickets = ticketService.findTicketsWithFilters(
-            statusEnum, priorityEnum, categoryId, search, pageable);
+                statusEnum, priorityEnum, categoryId, search, pageable);
 
+        model.addAttribute("user", currentUser);
         model.addAttribute("tickets", tickets);
         model.addAttribute("categories", categoryService.findActiveCategories());
         model.addAttribute("staffUsers", userService.findActiveUsersByRole(User.Role.STAFF));
@@ -286,8 +320,8 @@ public class AdminController {
 
     @PostMapping("/tickets/{id}/assign")
     public String assignTicket(@PathVariable Long id,
-                              @RequestParam Long staffId,
-                              RedirectAttributes redirectAttributes) {
+            @RequestParam Long staffId,
+            RedirectAttributes redirectAttributes) {
         try {
             ticketService.assignTicket(id, staffId);
             redirectAttributes.addFlashAttribute("success", "Ticket assigned successfully!");
@@ -299,8 +333,8 @@ public class AdminController {
 
     @PostMapping("/tickets/{id}/status")
     public String updateTicketStatus(@PathVariable Long id,
-                                    @RequestParam String status,
-                                    RedirectAttributes redirectAttributes) {
+            @RequestParam String status,
+            RedirectAttributes redirectAttributes) {
         try {
             Ticket.Status statusEnum = Ticket.Status.valueOf(status);
             ticketService.updateTicketStatus(id, statusEnum);

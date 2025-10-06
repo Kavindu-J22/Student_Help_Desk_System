@@ -117,11 +117,11 @@
                                         <span th:text="${#temporals.format(user.createdAt, 'MMM dd, yyyy')}">Date</span>
                                     </td>
                                     <td>
-                                        <form th:action="@{/admin/users/{id}/toggle-status(id=${user.id})}" 
+                                        <form th:action="@{/admin/users/{id}/toggle-status(id=${user.id})}"
                                               method="post" class="d-inline">
-                                            <button type="submit" class="btn btn-outline-warning btn-sm" 
+                                            <button type="submit" class="btn btn-outline-warning btn-sm"
                                                     th:title="${user.enabled} ? 'Deactivate' : 'Activate'"
-                                                    th:disabled="${user.role == T(com.helpdesk.entity.User.Role).ADMIN}">
+                                                    th:disabled="${user.role.name() == 'ADMIN'}">
                                                 <i class="fas" th:classappend="${user.enabled} ? 'fa-ban' : 'fa-check'"></i>
                                             </button>
                                         </form>
