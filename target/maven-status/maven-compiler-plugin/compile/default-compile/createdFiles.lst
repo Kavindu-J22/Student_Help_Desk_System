@@ -4,6 +4,7 @@ com\helpdesk\controller\AdminController.class
 com\helpdesk\service\TicketService.class
 com\helpdesk\entity\Ticket$Status.class
 com\helpdesk\config\SecurityConfig.class
+com\helpdesk\controller\StudentController$1.class
 com\helpdesk\entity\Ticket$Priority.class
 com\helpdesk\controller\StaffController.class
 com\helpdesk\entity\Ticket.class

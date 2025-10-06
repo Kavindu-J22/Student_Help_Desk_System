@@ -47,8 +47,8 @@
                             
                             <div class="row">
                                 <div class="col-md-6 mb-3">
-                                    <label for="category" class="form-label">Category <span class="text-danger">*</span></label>
-                                    <select class="form-select" id="category" th:field="*{category}" required>
+                                    <label for="categoryId" class="form-label">Category <span class="text-danger">*</span></label>
+                                    <select class="form-select" id="categoryId" name="categoryId" required>
                                         <option value="">Select Category</option>
                                         <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}">Category</option>
                                     </select>
