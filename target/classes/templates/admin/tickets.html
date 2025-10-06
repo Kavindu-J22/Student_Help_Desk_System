@@ -178,11 +178,11 @@
                         <form th:action="@{/admin/tickets/{id}/assign(id=${ticket.id})}" method="post">
                             <div class="modal-body">
                                 <div class="mb-3">
-                                    <label for="assignedToId" class="form-label">Assign to Staff Member</label>
-                                    <select class="form-select" name="assignedToId" required>
+                                    <label for="staffId" class="form-label">Assign to Staff Member</label>
+                                    <select class="form-select" name="staffId" id="staffId" required>
                                         <option value="">Select Staff Member</option>
-                                        <option th:each="staff : ${staffUsers}" 
-                                                th:value="${staff.id}" 
+                                        <option th:each="staff : ${staffUsers}"
+                                                th:value="${staff.id}"
                                                 th:text="${staff.fullName}"
                                                 th:selected="${ticket.assignedTo != null && ticket.assignedTo.id == staff.id}">
                                             Staff Name

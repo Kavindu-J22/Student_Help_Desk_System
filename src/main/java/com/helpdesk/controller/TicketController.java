@@ -125,13 +125,22 @@ public class TicketController {
             model.addAttribute("canDelete", ticketService.canUserDeleteTicket(ticket, currentUser));
             model.addAttribute("currentUser", currentUser);
             model.addAttribute("statuses", Ticket.Status.values());
+            System.out.println("Reply validation errors: " + result.getAllErrors());
             return "tickets/view";
         }
 
         try {
-            replyService.createReply(reply, ticket);
+            System.out.println("Attempting to save reply for ticket ID: " + id);
+            System.out.println("Reply content: " + reply.getContent());
+            System.out.println("Current user: " + currentUser.getUsername());
+
+            Reply savedReply = replyService.createReply(reply, ticket);
+
+            System.out.println("Reply saved successfully with ID: " + savedReply.getId());
             redirectAttributes.addFlashAttribute("success", "Reply added successfully!");
         } catch (Exception e) {
+            System.err.println("Error saving reply: " + e.getMessage());
+            e.printStackTrace();
             redirectAttributes.addFlashAttribute("error", "Error adding reply: " + e.getMessage());
         }
 

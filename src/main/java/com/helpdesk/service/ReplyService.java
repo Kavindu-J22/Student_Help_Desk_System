@@ -24,17 +24,41 @@ public class ReplyService {
     private UserService userService;
 
     public Reply createReply(Reply reply, Ticket ticket) {
-        User currentUser = userService.getCurrentUser();
-        if (currentUser != null) {
+        try {
+            User currentUser = userService.getCurrentUser();
+            if (currentUser == null) {
+                throw new RuntimeException("No current user found");
+            }
+
+            if (ticket == null) {
+                throw new RuntimeException("Ticket cannot be null");
+            }
+
+            if (reply.getContent() == null || reply.getContent().trim().isEmpty()) {
+                throw new RuntimeException("Reply content cannot be empty");
+            }
+
+            System.out
+                    .println("Creating reply - User: " + currentUser.getUsername() + ", Ticket ID: " + ticket.getId());
+
             reply.setUser(currentUser);
             reply.setTicket(ticket);
-            
+
             // Determine if this is a staff reply
-            boolean isStaffReply = currentUser.getRole() == User.Role.STAFF || 
-                                   currentUser.getRole() == User.Role.ADMIN;
+            boolean isStaffReply = currentUser.getRole() == User.Role.STAFF ||
+                    currentUser.getRole() == User.Role.ADMIN;
             reply.setStaffReply(isStaffReply);
+
+            System.out.println("Saving reply to database...");
+            Reply savedReply = replyRepository.save(reply);
+            System.out.println("Reply saved with ID: " + savedReply.getId());
+
+            return savedReply;
+        } catch (Exception e) {
+            System.err.println("Error in createReply: " + e.getMessage());
+            e.printStackTrace();
+            throw new RuntimeException("Failed to create reply: " + e.getMessage(), e);
         }
-        return replyRepository.save(reply);
     }
 
     public Optional<Reply> findById(Long id) {

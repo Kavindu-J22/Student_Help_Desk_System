@@ -224,26 +224,9 @@ public class StudentController {
     }
 
     @GetMapping("/tickets/{id}")
-    public String viewTicket(@PathVariable Long id, Model model) {
-        Optional<Ticket> ticketOpt = ticketService.findById(id);
-        User currentUser = userService.getCurrentUser();
-
-        if (ticketOpt.isEmpty() || currentUser == null) {
-            return "redirect:/student/tickets";
-        }
-
-        Ticket ticket = ticketOpt.get();
-
-        // Check if user owns this ticket
-        if (!ticket.getUser().getId().equals(currentUser.getId())) {
-            return "redirect:/student/tickets";
-        }
-
-        model.addAttribute("ticket", ticket);
-        model.addAttribute("canEdit", ticketService.canUserEditTicket(ticket, currentUser));
-        model.addAttribute("canDelete", ticketService.canUserDeleteTicket(ticket, currentUser));
-
-        return "student/view-ticket";
+    public String viewTicket(@PathVariable Long id) {
+        // Redirect to the common ticket view endpoint
+        return "redirect:/tickets/" + id;
     }
 
     @GetMapping("/tickets/{id}/edit")

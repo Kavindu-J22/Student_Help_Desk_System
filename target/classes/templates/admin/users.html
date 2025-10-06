@@ -99,9 +99,9 @@
                                         <span th:text="${user.phoneNumber != null ? user.phoneNumber : '-'}">Phone</span>
                                     </td>
                                     <td>
-                                        <span class="badge" 
-                                              th:classappend="${user.role == T(com.helpdesk.entity.User.Role).ADMIN} ? 'bg-danger' : 
-                                                             (${user.role == T(com.helpdesk.entity.User.Role).STAFF} ? 'bg-info' : 'bg-primary')"
+                                        <span class="badge"
+                                              th:classappend="${user.role.name() == 'ADMIN'} ? 'bg-danger' :
+                                                             (${user.role.name() == 'STAFF'} ? 'bg-info' : 'bg-primary')"
                                               th:text="${user.role}">
                                             Role
                                         </span>

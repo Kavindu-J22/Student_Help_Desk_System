@@ -3,7 +3,6 @@ package com.helpdesk.controller;
 import com.helpdesk.entity.Reply;
 import com.helpdesk.entity.Ticket;
 import com.helpdesk.entity.User;
-import com.helpdesk.service.ReplyService;
 import com.helpdesk.service.TicketService;
 import com.helpdesk.service.UserService;
 import jakarta.validation.Valid;
@@ -19,9 +18,6 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.util.List;
-import java.util.Optional;
-
 @Controller
 @RequestMapping("/staff")
 @PreAuthorize("hasAnyRole('STAFF', 'ADMIN')")
@@ -32,9 +28,6 @@ public class StaffController {
 
     @Autowired
     private TicketService ticketService;
-
-    @Autowired
-    private ReplyService replyService;
 
     @GetMapping("/dashboard")
     public String dashboard(Model model) {
@@ -50,7 +43,7 @@ public class StaffController {
         // Get recent tickets that need attention
         Pageable recentTicketsPageable = PageRequest.of(0, 10, Sort.by("createdAt").descending());
         Page<Ticket> recentTickets = ticketService.findTicketsWithFilters(
-            Ticket.Status.OPEN, null, null, null, recentTicketsPageable);
+                Ticket.Status.OPEN, null, null, null, recentTicketsPageable);
 
         // Get statistics
         long totalTickets = ticketService.getTotalTicketsCount();
@@ -72,20 +65,20 @@ public class StaffController {
 
     @GetMapping("/tickets")
     public String listTickets(@RequestParam(defaultValue = "0") int page,
-                             @RequestParam(defaultValue = "10") int size,
-                             @RequestParam(required = false) String search,
-                             @RequestParam(required = false) String status,
-                             @RequestParam(required = false) String priority,
-                             @RequestParam(required = false) String filter,
-                             Model model) {
-        
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) String priority,
+            @RequestParam(required = false) String filter,
+            Model model) {
+
         User currentUser = userService.getCurrentUser();
         if (currentUser == null) {
             return "redirect:/login";
         }
 
         Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
-        
+
         Ticket.Status statusEnum = null;
         if (status != null && !status.isEmpty()) {
             try {
@@ -94,7 +87,7 @@ public class StaffController {
                 // Invalid status, ignore
             }
         }
-        
+
         Ticket.Priority priorityEnum = null;
         if (priority != null && !priority.isEmpty()) {
             try {
@@ -109,9 +102,9 @@ public class StaffController {
             // Show only tickets assigned to current staff member
             if (statusEnum != null) {
                 tickets = ticketService.findTicketsWithFilters(statusEnum, priorityEnum, null, search, pageable)
-                    .map(ticket -> ticket.getAssignedTo() != null && 
-                                  ticket.getAssignedTo().getId().equals(currentUser.getId()) ? ticket : null)
-                    .map(ticket -> ticket);
+                        .map(ticket -> ticket.getAssignedTo() != null &&
+                                ticket.getAssignedTo().getId().equals(currentUser.getId()) ? ticket : null)
+                        .map(ticket -> ticket);
             } else {
                 tickets = ticketService.findTicketsByAssignedTo(currentUser, pageable);
             }
@@ -133,65 +126,25 @@ public class StaffController {
     }
 
     @GetMapping("/tickets/{id}")
-    public String viewTicket(@PathVariable Long id, Model model) {
-        Optional<Ticket> ticketOpt = ticketService.findById(id);
-        User currentUser = userService.getCurrentUser();
-        
-        if (ticketOpt.isEmpty() || currentUser == null) {
-            return "redirect:/staff/tickets";
-        }
-        
-        Ticket ticket = ticketOpt.get();
-        List<Reply> replies = replyService.findRepliesByTicket(ticket);
-
-        model.addAttribute("ticket", ticket);
-        model.addAttribute("replies", replies);
-        model.addAttribute("newReply", new Reply());
-        model.addAttribute("canReply", true);
-        model.addAttribute("statuses", Ticket.Status.values());
-        
-        return "staff/view-ticket";
+    public String viewTicket(@PathVariable Long id) {
+        // Redirect to the common ticket view endpoint
+        return "redirect:/tickets/" + id;
     }
 
     @PostMapping("/tickets/{id}/reply")
     public String addReply(@PathVariable Long id,
-                          @Valid @ModelAttribute("newReply") Reply reply,
-                          BindingResult result,
-                          Model model,
-                          RedirectAttributes redirectAttributes) {
-        
-        Optional<Ticket> ticketOpt = ticketService.findById(id);
-        User currentUser = userService.getCurrentUser();
-        
-        if (ticketOpt.isEmpty() || currentUser == null) {
-            return "redirect:/staff/tickets";
-        }
-        
-        Ticket ticket = ticketOpt.get();
-        
-        if (result.hasErrors()) {
-            List<Reply> replies = replyService.findRepliesByTicket(ticket);
-            model.addAttribute("ticket", ticket);
-            model.addAttribute("replies", replies);
-            model.addAttribute("canReply", true);
-            model.addAttribute("statuses", Ticket.Status.values());
-            return "staff/view-ticket";
-        }
+            @Valid @ModelAttribute("newReply") Reply reply,
+            BindingResult result,
+            RedirectAttributes redirectAttributes) {
 
-        try {
-            replyService.createReply(reply, ticket);
-            redirectAttributes.addFlashAttribute("success", "Reply added successfully!");
-        } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("error", "Error adding reply: " + e.getMessage());
-        }
-        
-        return "redirect:/staff/tickets/" + id;
+        // Redirect to the common ticket reply endpoint
+        return "forward:/tickets/" + id + "/reply";
     }
 
     @PostMapping("/tickets/{id}/status")
     public String updateTicketStatus(@PathVariable Long id,
-                                    @RequestParam String status,
-                                    RedirectAttributes redirectAttributes) {
+            @RequestParam String status,
+            RedirectAttributes redirectAttributes) {
         try {
             Ticket.Status statusEnum = Ticket.Status.valueOf(status);
             ticketService.updateTicketStatus(id, statusEnum);

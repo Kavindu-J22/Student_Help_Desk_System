@@ -11,16 +11,17 @@
                 <i class="fas fa-ticket-alt me-2"></i>Ticket #<span th:text="${ticket.id}">001</span>
             </h1>
             <div class="btn-toolbar mb-2 mb-md-0">
-                <a th:href="@{${currentUser.role == T(com.helpdesk.entity.User.Role).ADMIN} ? '/admin/tickets' : 
-                            (${currentUser.role == T(com.helpdesk.entity.User.Role).STAFF} ? '/staff/tickets' : '/student/tickets')}" 
+                <a th:href="@{${currentUser.role.name() == 'ADMIN'} ? '/admin/tickets' :
+                            (${currentUser.role.name() == 'STAFF'} ? '/staff/tickets' : '/student/tickets')}"
                    class="btn btn-outline-secondary me-2">
                     <i class="fas fa-arrow-left me-2"></i>Back to Tickets
                 </a>
-                <a th:if="${canEdit}" th:href="@{/student/tickets/{id}/edit(id=${ticket.id})}" 
+                <a th:if="${canEdit}"
+                   th:href="@{${currentUser.role.name() == 'STUDENT'} ? '/student/tickets/' + ${ticket.id} + '/edit' : '/tickets/' + ${ticket.id}}"
                    class="btn btn-outline-primary me-2">
                     <i class="fas fa-edit me-2"></i>Edit
                 </a>
-                <form th:if="${canDelete}" th:action="@{/student/tickets/{id}/delete(id=${ticket.id})}" 
+                <form th:if="${canDelete}" th:action="@{/student/tickets/{id}/delete(id=${ticket.id})}"
                       method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this ticket?');">
                     <button type="submit" class="btn btn-outline-danger">
                         <i class="fas fa-trash me-2"></i>Delete
@@ -90,8 +91,8 @@
                 </div>
 
                 <!-- Status Update (Admin/Staff only) -->
-                <div th:if="${currentUser.role == T(com.helpdesk.entity.User.Role).ADMIN || 
-                             currentUser.role == T(com.helpdesk.entity.User.Role).STAFF}" 
+                <div th:if="${currentUser.role.name() == 'ADMIN' ||
+                             currentUser.role.name() == 'STAFF'}"
                      class="card mt-4">
                     <div class="card-header">
                         <h5 class="mb-0">
@@ -140,9 +141,9 @@
                                 <div class="d-flex justify-content-between align-items-start mb-2">
                                     <div>
                                         <strong th:text="${reply.user.fullName}">User Name</strong>
-                                        <span class="badge ms-2" 
-                                              th:classappend="${reply.user.role == T(com.helpdesk.entity.User.Role).ADMIN} ? 'bg-danger' : 
-                                                             (${reply.user.role == T(com.helpdesk.entity.User.Role).STAFF} ? 'bg-info' : 'bg-primary')"
+                                        <span class="badge ms-2"
+                                              th:classappend="${reply.user.role.name() == 'ADMIN'} ? 'bg-danger' :
+                                                             (${reply.user.role.name() == 'STAFF'} ? 'bg-info' : 'bg-primary')"
                                               th:text="${reply.user.role}">Role</span>
                                     </div>
                                     <small class="text-muted" th:text="${#temporals.format(reply.createdAt, 'MMM dd, yyyy HH:mm')}">Date</small>
