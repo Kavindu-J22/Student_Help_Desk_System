@@ -254,7 +254,8 @@ public class StudentController {
 
     @PostMapping("/tickets/{id}/edit")
     public String updateTicket(@PathVariable Long id,
-            @Valid @ModelAttribute("ticket") Ticket ticket,
+            @RequestParam Long categoryId,
+            @ModelAttribute("ticket") Ticket ticket,
             BindingResult result,
             Model model,
             RedirectAttributes redirectAttributes) {
@@ -273,7 +274,38 @@ public class StudentController {
             return "redirect:/student/tickets/" + id;
         }
 
-        if (result.hasErrors()) {
+        // Get and set category
+        Optional<Category> categoryOpt = categoryService.findById(categoryId);
+        if (categoryOpt.isEmpty()) {
+            model.addAttribute("ticket", existingTicket);
+            model.addAttribute("error", "Invalid category selected.");
+            model.addAttribute("categories", categoryService.findActiveCategories());
+            model.addAttribute("priorities", Ticket.Priority.values());
+            return "student/edit-ticket";
+        }
+
+        // Manual validation for required fields
+        if (ticket.getTitle() == null || ticket.getTitle().trim().length() < 5
+                || ticket.getTitle().trim().length() > 200) {
+            model.addAttribute("ticket", existingTicket);
+            model.addAttribute("error", "Title must be between 5 and 200 characters.");
+            model.addAttribute("categories", categoryService.findActiveCategories());
+            model.addAttribute("priorities", Ticket.Priority.values());
+            return "student/edit-ticket";
+        }
+
+        if (ticket.getDescription() == null || ticket.getDescription().trim().length() < 10
+                || ticket.getDescription().trim().length() > 2000) {
+            model.addAttribute("ticket", existingTicket);
+            model.addAttribute("error", "Description must be between 10 and 2000 characters.");
+            model.addAttribute("categories", categoryService.findActiveCategories());
+            model.addAttribute("priorities", Ticket.Priority.values());
+            return "student/edit-ticket";
+        }
+
+        if (ticket.getPriority() == null) {
+            model.addAttribute("ticket", existingTicket);
+            model.addAttribute("error", "Priority is required.");
             model.addAttribute("categories", categoryService.findActiveCategories());
             model.addAttribute("priorities", Ticket.Priority.values());
             return "student/edit-ticket";
@@ -281,18 +313,19 @@ public class StudentController {
 
         try {
             // Update only allowed fields
-            existingTicket.setTitle(ticket.getTitle());
-            existingTicket.setDescription(ticket.getDescription());
+            existingTicket.setTitle(ticket.getTitle().trim());
+            existingTicket.setDescription(ticket.getDescription().trim());
             existingTicket.setPriority(ticket.getPriority());
-            existingTicket.setCategory(ticket.getCategory());
+            existingTicket.setCategory(categoryOpt.get());
             existingTicket.setContactEmail(ticket.getContactEmail());
             existingTicket.setContactPhone(ticket.getContactPhone());
             existingTicket.setUrgencyLevel(ticket.getUrgencyLevel());
 
             ticketService.updateTicket(existingTicket);
             redirectAttributes.addFlashAttribute("success", "Ticket updated successfully!");
-            return "redirect:/student/tickets/" + id;
+            return "redirect:/tickets/" + id;
         } catch (Exception e) {
+            model.addAttribute("ticket", existingTicket);
             model.addAttribute("error", "Error updating ticket: " + e.getMessage());
             model.addAttribute("categories", categoryService.findActiveCategories());
             model.addAttribute("priorities", Ticket.Priority.values());

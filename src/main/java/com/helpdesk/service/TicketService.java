@@ -155,6 +155,10 @@ public class TicketService {
     }
 
     public boolean canUserEditTicket(Ticket ticket, User user) {
+        // Admin can edit any ticket
+        if (user.getRole() == User.Role.ADMIN) {
+            return true;
+        }
         // User can edit only their own tickets and only if status is OPEN
         return ticket.getUser().getId().equals(user.getId()) && ticket.canBeEditedByUser();
     }

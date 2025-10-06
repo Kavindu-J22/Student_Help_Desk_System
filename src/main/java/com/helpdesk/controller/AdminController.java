@@ -355,4 +355,131 @@ public class AdminController {
         }
         return "redirect:/admin/tickets";
     }
+
+    @GetMapping("/tickets/{id}/edit")
+    public String showEditTicketForm(@PathVariable Long id, Model model) {
+        Optional<Ticket> ticketOpt = ticketService.findById(id);
+        User currentUser = userService.getCurrentUser();
+
+        if (ticketOpt.isEmpty() || currentUser == null) {
+            return "redirect:/admin/tickets";
+        }
+
+        Ticket ticket = ticketOpt.get();
+
+        // Check if user can edit this ticket
+        if (!ticketService.canUserEditTicket(ticket, currentUser)) {
+            return "redirect:/tickets/" + id;
+        }
+
+        model.addAttribute("currentUser", currentUser);
+        model.addAttribute("ticket", ticket);
+        model.addAttribute("categories", categoryService.findActiveCategories());
+        model.addAttribute("priorities", Ticket.Priority.values());
+        model.addAttribute("statuses", Ticket.Status.values());
+
+        return "admin/edit-ticket";
+    }
+
+    @PostMapping("/tickets/{id}/edit")
+    public String updateTicket(@PathVariable Long id,
+            @RequestParam Long categoryId,
+            @ModelAttribute("ticket") Ticket ticket,
+            BindingResult result,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+
+        User currentUser = userService.getCurrentUser();
+        Optional<Ticket> existingTicketOpt = ticketService.findById(id);
+
+        if (existingTicketOpt.isEmpty() || currentUser == null) {
+            return "redirect:/admin/tickets";
+        }
+
+        Ticket existingTicket = existingTicketOpt.get();
+
+        if (!ticketService.canUserEditTicket(existingTicket, currentUser)) {
+            redirectAttributes.addFlashAttribute("error", "You cannot edit this ticket.");
+            return "redirect:/tickets/" + id;
+        }
+
+        // Get and set category
+        Optional<Category> categoryOpt = categoryService.findById(categoryId);
+        if (categoryOpt.isEmpty()) {
+            model.addAttribute("currentUser", currentUser);
+            model.addAttribute("ticket", existingTicket);
+            model.addAttribute("error", "Invalid category selected.");
+            model.addAttribute("categories", categoryService.findActiveCategories());
+            model.addAttribute("priorities", Ticket.Priority.values());
+            model.addAttribute("statuses", Ticket.Status.values());
+            return "admin/edit-ticket";
+        }
+
+        // Manual validation for required fields
+        if (ticket.getTitle() == null || ticket.getTitle().trim().length() < 5
+                || ticket.getTitle().trim().length() > 200) {
+            model.addAttribute("currentUser", currentUser);
+            model.addAttribute("ticket", existingTicket);
+            model.addAttribute("error", "Title must be between 5 and 200 characters.");
+            model.addAttribute("categories", categoryService.findActiveCategories());
+            model.addAttribute("priorities", Ticket.Priority.values());
+            model.addAttribute("statuses", Ticket.Status.values());
+            return "admin/edit-ticket";
+        }
+
+        if (ticket.getDescription() == null || ticket.getDescription().trim().length() < 10
+                || ticket.getDescription().trim().length() > 2000) {
+            model.addAttribute("currentUser", currentUser);
+            model.addAttribute("ticket", existingTicket);
+            model.addAttribute("error", "Description must be between 10 and 2000 characters.");
+            model.addAttribute("categories", categoryService.findActiveCategories());
+            model.addAttribute("priorities", Ticket.Priority.values());
+            model.addAttribute("statuses", Ticket.Status.values());
+            return "admin/edit-ticket";
+        }
+
+        if (ticket.getPriority() == null) {
+            model.addAttribute("currentUser", currentUser);
+            model.addAttribute("ticket", existingTicket);
+            model.addAttribute("error", "Priority is required.");
+            model.addAttribute("categories", categoryService.findActiveCategories());
+            model.addAttribute("priorities", Ticket.Priority.values());
+            model.addAttribute("statuses", Ticket.Status.values());
+            return "admin/edit-ticket";
+        }
+
+        if (ticket.getStatus() == null) {
+            model.addAttribute("currentUser", currentUser);
+            model.addAttribute("ticket", existingTicket);
+            model.addAttribute("error", "Status is required.");
+            model.addAttribute("categories", categoryService.findActiveCategories());
+            model.addAttribute("priorities", Ticket.Priority.values());
+            model.addAttribute("statuses", Ticket.Status.values());
+            return "admin/edit-ticket";
+        }
+
+        try {
+            // Update allowed fields
+            existingTicket.setTitle(ticket.getTitle().trim());
+            existingTicket.setDescription(ticket.getDescription().trim());
+            existingTicket.setPriority(ticket.getPriority());
+            existingTicket.setCategory(categoryOpt.get());
+            existingTicket.setContactEmail(ticket.getContactEmail());
+            existingTicket.setContactPhone(ticket.getContactPhone());
+            existingTicket.setUrgencyLevel(ticket.getUrgencyLevel());
+            existingTicket.setStatus(ticket.getStatus());
+
+            ticketService.updateTicket(existingTicket);
+            redirectAttributes.addFlashAttribute("success", "Ticket updated successfully!");
+            return "redirect:/tickets/" + id;
+        } catch (Exception e) {
+            model.addAttribute("currentUser", currentUser);
+            model.addAttribute("ticket", existingTicket);
+            model.addAttribute("error", "Error updating ticket: " + e.getMessage());
+            model.addAttribute("categories", categoryService.findActiveCategories());
+            model.addAttribute("priorities", Ticket.Priority.values());
+            model.addAttribute("statuses", Ticket.Status.values());
+            return "admin/edit-ticket";
+        }
+    }
 }

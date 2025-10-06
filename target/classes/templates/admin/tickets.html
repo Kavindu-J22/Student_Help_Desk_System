@@ -125,13 +125,17 @@
                                     </td>
                                     <td>
                                         <div class="btn-group btn-group-sm" role="group">
-                                            <a th:href="@{/tickets/{id}(id=${ticket.id})}" 
+                                            <a th:href="@{/tickets/{id}(id=${ticket.id})}"
                                                class="btn btn-outline-primary" title="View">
                                                 <i class="fas fa-eye"></i>
                                             </a>
-                                            <button type="button" class="btn btn-outline-info" 
-                                                    data-bs-toggle="modal" 
-                                                    th:data-bs-target="'#assignModal' + ${ticket.id}" 
+                                            <a th:href="@{/admin/tickets/{id}/edit(id=${ticket.id})}"
+                                               class="btn btn-outline-warning" title="Edit">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-outline-info"
+                                                    data-bs-toggle="modal"
+                                                    th:data-bs-target="'#assignModal' + ${ticket.id}"
                                                     title="Assign">
                                                 <i class="fas fa-user-plus"></i>
                                             </button>
